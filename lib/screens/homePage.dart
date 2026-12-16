@@ -1,5 +1,7 @@
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/user_provider.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -11,113 +13,31 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final ScrollController _scrollController = ScrollController();
 
-  final List<Map<String, String>> allUsers = [
-    {'name': 'Martin Dokidis', 'age': '34', 'image': 'assets/user1.png'},
-    {'name': 'Marilyn Rosser', 'age': '40', 'image': 'assets/user2.png'},
-    {'name': 'Cristofer Lipshutz', 'age': '22', 'image': 'assets/user3.png'},
-    {'name': 'Wilson Botosh', 'age': '55', 'image': 'assets/user4.png'},
-    {'name': 'Anika Saris', 'age': '20', 'image': 'assets/user5.png'},
-    {'name': 'Phillip Gouse', 'age': '30', 'image': 'assets/user6.png'},
-    {'name': 'John Dokidis', 'age': '38', 'image': 'assets/user7.png'},
-    {'name': 'Anna Rosser', 'age': '44', 'image': 'assets/user8.png'},
-    {'name': 'Melvin Lipshutz', 'age': '34', 'image': 'assets/user3.png'},
-    {'name': 'Robort Botosh', 'age': '23', 'image': 'assets/user4.png'},
-    {'name': 'Ryan Saris', 'age': '24', 'image': 'assets/user5.png'},
-    {'name': 'Sam Gouse', 'age': '60', 'image': 'assets/user6.png'},
-  ];
-
-  List<Map<String, String>> users = [];
-
-  int currentPage = 0;
-  final int pageSize = 5;
-
-  bool isLoading = false;
-  bool hasMore = true;
-
-  String selectedCategory = 'All';
-
-  List<Map<String, String>> get filteredUsers {
-    if (selectedCategory == 'Age: Below 25') {
-      return allUsers.where((user) {
-        return int.parse(user['age']!) < 25;
-      }).toList();
-    }
-
-    if (selectedCategory == 'Age: Above 25') {
-      return allUsers.where((user) {
-        return int.parse(user['age']!) > 25;
-      }).toList();
-    }
-
-    return allUsers;
-  }
+  
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_scrollListener);
-    loadUsers();
+   
   }
 
-  void _scrollListener() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 100) {
-      loadUsers();
-    }
+ void _scrollListener() {
+  if (!_scrollController.hasClients) return;
+
+  if (_scrollController.position.pixels >=
+      _scrollController.position.maxScrollExtent - 100) {
+    context.read<UserProvider>().loadUsers();
   }
+}
+  
+ void changeCategory(String category) {
+  context.read<UserProvider>().changeCategory(category);
 
-  Future<void> loadUsers() async {
-    if (isLoading || !hasMore) return;
-
-    setState(() {
-      isLoading = true;
-    });
-
-    await Future.delayed(const Duration(seconds: 1));
-
-    if (!mounted) return;
-
-    int startIndex = currentPage * pageSize;
-
-    int endIndex = (startIndex + pageSize)
-        .clamp(0, filteredUsers.length)
-        .toInt();
-
-    List<Map<String, String>> newUsers =
-        filteredUsers.sublist(startIndex, endIndex);
-
-    setState(() {
-      users.addAll(newUsers);
-      currentPage++;
-      hasMore = endIndex < filteredUsers.length;
-      isLoading = false;
-    });
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted &&
-          _scrollController.hasClients &&
-          _scrollController.position.maxScrollExtent <= 0 &&
-          hasMore &&
-          !isLoading) {
-        loadUsers();
-      }
-    });
+  if (_scrollController.hasClients) {
+    _scrollController.jumpTo(0);
   }
-
-  void changeCategory(String category) {
-    setState(() {
-      selectedCategory = category;
-      users.clear();
-      currentPage = 0;
-      hasMore = true;
-    });
-
-    if (_scrollController.hasClients) {
-      _scrollController.jumpTo(0);
-    }
-
-    loadUsers();
-  }
+}
 
   void showSortDialog() {
     showDialog(
@@ -179,7 +99,8 @@ class _HomePageState extends State<HomePage> {
               width: 25,
               child: Radio<String>(
                 value: category,
-                groupValue: selectedCategory,
+                groupValue: context.read<UserProvider>().selectedCategory,
+              //  groupValue: context.watch<UserProvider>().selectedCategory,
                 activeColor: const Color(0xFF2878E5),
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 visualDensity: const VisualDensity(
@@ -216,8 +137,35 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+
+      final provider = context.watch<UserProvider>();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+  if (!mounted) return;
+
+  if (_scrollController.hasClients &&
+      _scrollController.position.maxScrollExtent <= 0 &&
+      provider.users.isNotEmpty &&
+      provider.hasMore &&
+      !provider.isLoading) {
+    context.read<UserProvider>().loadUsers();
+  }
+});
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
+
+      floatingActionButton: FloatingActionButton(
+  onPressed: () {
+    // Add User dialog will open here
+  },
+  backgroundColor: Colors.black,
+  shape: const CircleBorder(),
+  child: const Icon(
+    Icons.add,
+    color: Colors.white,
+    size: 28,
+  ),
+),
       appBar: AppBar(
         backgroundColor: const Color(0xFF100E09),
         elevation: 0,
@@ -261,7 +209,7 @@ class _HomePageState extends State<HomePage> {
                         color: const Color(0xFFB0B0B0),
                       ),
                     ),
-                    child: const Row(
+                    child:  Row(
                       children: [
                         Icon(
                           Icons.search,
@@ -270,7 +218,14 @@ class _HomePageState extends State<HomePage> {
                         SizedBox(width: 12),
                         Expanded(
                           child: TextField(
-                            decoration: InputDecoration(
+ onChanged: (value) {
+  context.read<UserProvider>().searchUsers(value);
+
+  if (_scrollController.hasClients) {
+    _scrollController.jumpTo(0);
+  }
+},
+  decoration: const InputDecoration(
                               hintText: 'search by name',
                               border: InputBorder.none,
                               hintStyle: TextStyle(
@@ -303,10 +258,10 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
             const SizedBox(height: 14),
-            Text(
-              selectedCategory == 'All'
-                  ? 'Users Lists'
-                  : '$selectedCategory Users',
+           Text(
+  provider.selectedCategory == 'All'
+      ? 'Users Lists'
+      : '${provider.selectedCategory} Users',
               style: const TextStyle(
                 fontFamily: 'Montserrat',
                 fontWeight: FontWeight.w600,
@@ -316,15 +271,16 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: 8),
             Expanded(
-              child: users.isEmpty && !isLoading
+             child: provider.users.isEmpty && !provider.isLoading
                   ? const Center(
                       child: Text('No users found'),
                     )
                   : ListView.builder(
                       controller: _scrollController,
-                      itemCount: users.length + (hasMore ? 1 : 0),
+                    itemCount: provider.users.length + 
+    (provider.hasMore ? 1 : 0),
                       itemBuilder: (context, index) {
-                        if (index == users.length) {
+                       if (index == provider.users.length) {
                           return const Padding(
                             padding: EdgeInsets.all(16),
                             child: Center(
@@ -335,8 +291,7 @@ class _HomePageState extends State<HomePage> {
                           );
                         }
 
-                        final user = users[index];
-
+                       final user = provider.users[index];
                         return Container(
                           height: 58,
                           margin: const EdgeInsets.only(bottom: 6),
@@ -353,7 +308,7 @@ class _HomePageState extends State<HomePage> {
                               CircleAvatar(
                                 radius: 22,
                                 backgroundImage: AssetImage(
-                                  user['image']!,
+                                 user.image
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -364,7 +319,7 @@ class _HomePageState extends State<HomePage> {
                                     MainAxisAlignment.center,
                                 children: [
                                   Text(
-                                    user['name']!,
+                                  user.name,
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
@@ -372,7 +327,7 @@ class _HomePageState extends State<HomePage> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Age: ${user['age']}',
+                                    'Age: ${user.age}'    ,
                                     style: const TextStyle(
                                       fontSize: 11,
                                       color: Colors.black54,

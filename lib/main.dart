@@ -1,31 +1,28 @@
+
 import 'package:flutter/material.dart';
-import 'package:totalx_project/LoginPage.dart';
-import 'package:totalx_project/homePage.dart';
-import 'package:totalx_project/mobileNumberPage.dart';
-import 'package:totalx_project/verifyCodePage.dart';
+import 'package:provider/provider.dart';
+import 'package:totalx_project/screens/homePage.dart';
+
+import 'providers/user_provider.dart';
+import 'screens/homePage.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => UserProvider()..loadUsers(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-    
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: // Loginpage()
-      
-    //  Mobilenumberpage()
-     // VerifyCodePage()
-       
-       HomePage()
-       );
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: HomePage()
+    );
   }
 }
