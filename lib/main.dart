@@ -23,7 +23,9 @@ class MyApp extends StatelessWidget {
       home: // Loginpage()
       
     //  Mobilenumberpage()
-      VerifyCodePage()
+     // VerifyCodePage()
+       
+       HomePage()
        );
   }
 }
