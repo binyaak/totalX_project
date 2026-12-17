@@ -146,7 +146,18 @@ Widget build(BuildContext context) {
                     ),
                   ),
                   child: InkWell(
-                 onTap: signInWithGoogle,
+                    onTap: () {
+  debugPrint('Google button clicked!');
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('Google button clicked!'),
+    ),
+  );
+
+  signInWithGoogle();
+},
+             //    onTap: signInWithGoogle,
                     borderRadius: BorderRadius.circular(10),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,

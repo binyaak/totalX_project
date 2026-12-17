@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 
-import 'package:totalx_project/LoginPage.dart';
+import 'package:totalx_project/screens/LoginPage.dart';
+import 'package:totalx_project/screens/homePage.dart';
 import 'providers/user_provider.dart';
 import 'firebase_options.dart';
 
@@ -29,7 +30,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Loginpage(),
+      home:// Loginpage(),
+      HomePage( )
     );
   }
 }
