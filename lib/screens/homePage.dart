@@ -1,7 +1,9 @@
 
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
+import 'dart:io';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -12,6 +14,8 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final ScrollController _scrollController = ScrollController();
+  final TextEditingController nameController = TextEditingController();
+final TextEditingController ageController = TextEditingController();
 
   
 
@@ -37,6 +41,181 @@ class _HomePageState extends State<HomePage> {
   if (_scrollController.hasClients) {
     _scrollController.jumpTo(0);
   }
+}
+
+void showAddUserDialog() {
+  nameController.clear();
+  ageController.clear();
+
+  File? selectedImage;
+  final ImagePicker picker = ImagePicker();
+
+  showDialog(
+    context: context,
+    builder: (dialogContext) {
+      return StatefulBuilder(
+        builder: (context, setDialogState) {
+          return Dialog(
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(15),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Add A New User',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  Center(
+                    child: GestureDetector(
+                      onTap: () async {
+                        final XFile? image =
+                            await picker.pickImage(
+                          source: ImageSource.gallery,
+                        );
+
+                        if (image != null) {
+                          setDialogState(() {
+                            selectedImage = File(image.path);
+                          });
+                        }
+                      },
+                   child: Stack(
+  clipBehavior: Clip.none,
+  children: [
+   ClipOval(
+  child: SizedBox(
+  width: 85,
+  height: 80,
+  child: Stack(
+    clipBehavior: Clip.none,
+    alignment: Alignment.topCenter,
+    children: [
+      // Blue Circle
+      Container(
+        width: 85,
+        height: 80,
+        decoration: const BoxDecoration(
+          color: Color(0xFF168FE5),
+          shape: BoxShape.circle,
+        ),
+        child: selectedImage != null
+            ? ClipOval(
+                child: Image.file(
+                  selectedImage!,
+                  width: 85,
+                  height: 80,
+                  fit: BoxFit.cover,
+                ),
+              )
+            : const Icon(
+                Icons.person,
+                color: Colors.white,
+                size: 45,
+              ),
+      ),
+
+      // Overlapping Blue Layer
+      Positioned(
+        top: 56,
+        left: 0,
+        child: Container(
+          width: 85,
+          height: 24,
+          color: const Color(0xFF173D85),
+          child: const Icon(
+            Icons.camera_alt_outlined,
+            color: Colors.white,
+            size: 16,
+          ),
+        ),
+      ),
+    ],
+  ),
+),
+),
+
+  
+  ],
+
+  
+  
+),
+                    ),
+                  ),
+
+                  const SizedBox(height: 15),
+                  const Text('Name'),
+                  TextField(
+                    controller: nameController,
+                    decoration: const InputDecoration(
+                      hintText: 'Enter name',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+                  const Text('Age'),
+                  TextField(
+                    controller: ageController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      hintText: 'Enter age',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+
+                  const SizedBox(height: 15),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () =>
+                            Navigator.pop(dialogContext),
+                        child: const Text('Cancel'),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          String name =
+                              nameController.text.trim();
+                          String age =
+                              ageController.text.trim();
+
+                          if (name.isEmpty || age.isEmpty) {
+                            return;
+                          }
+
+                          this.context
+                              .read<UserProvider>()
+                              .addUser(
+                                name,
+                                age,
+                                imagePath: selectedImage?.path,
+                              );
+
+                          Navigator.pop(dialogContext);
+                        },
+                        child: const Text('Save'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
 }
 
   void showSortDialog() {
@@ -129,11 +308,13 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
+ @override
+void dispose() {
+  _scrollController.dispose();
+  nameController.dispose();
+  ageController.dispose();
+  super.dispose();
+}
 
   @override
   Widget build(BuildContext context) {
@@ -155,9 +336,7 @@ class _HomePageState extends State<HomePage> {
       backgroundColor: const Color(0xFFF5F5F5),
 
       floatingActionButton: FloatingActionButton(
-  onPressed: () {
-    // Add User dialog will open here
-  },
+ onPressed: showAddUserDialog,
   backgroundColor: Colors.black,
   shape: const CircleBorder(),
   child: const Icon(
@@ -307,9 +486,9 @@ class _HomePageState extends State<HomePage> {
                             children: [
                               CircleAvatar(
                                 radius: 22,
-                                backgroundImage: AssetImage(
-                                 user.image
-                                ),
+                               backgroundImage: user.image.startsWith('assets/')
+    ? AssetImage(user.image)
+    : FileImage(File(user.image)) as ImageProvider,
                               ),
                               const SizedBox(width: 10),
                               Column(

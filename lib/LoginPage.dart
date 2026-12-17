@@ -73,7 +73,7 @@ class _LoginPageState extends State<Loginpage> {
             ),
       
             // Continue With Google
-            Positioned(
+       /*     Positioned(
               top: 610,
               left: 16,right: 16,
               child: Container(
@@ -106,7 +106,7 @@ class _LoginPageState extends State<Loginpage> {
                       
                     );
                   },
-                  child:Center(
+                /*  child:Center(
                     child: const Text(
                       'Continue With Mobile Number',
                       style: TextStyle(
@@ -118,11 +118,63 @@ class _LoginPageState extends State<Loginpage> {
                         color: const Color.fromRGBO(0, 0, 0, 1),
                       ),
                     ),
-                  ),
+                  ),*/
+                  
                     
                   ),
                 ),
-              ),
+              ),*/
+
+
+              
+// Continue With Google
+Positioned(
+  top: 610,
+  left: 16,
+  right: 16,
+  child: Container(
+    width: 326,
+    height: 48,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(
+        color: const Color.fromRGBO(0, 0, 0, 0.4),
+        width: 1,
+      ),
+    ),
+    child: InkWell(
+      onTap: () {
+        // Google Sign-In action will be added here
+      },
+      borderRadius: BorderRadius.circular(10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text(
+            'G',
+            style: TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF4285F4),
+            ),
+          ),
+          const SizedBox(width: 10),
+          const Text(
+            'Continue With Google',
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              color: Colors.black,
+            ),
+          ),
+        ],
+      ),
+    ),
+  ),
+),
+
             
             // Terms and Conditions
       

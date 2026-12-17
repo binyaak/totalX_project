@@ -93,11 +93,27 @@ List<UserModel> get filteredUsers {
   loadUsers();
 }
 
-  // Change Category
+void addUser(String name, String age, {String? imagePath}) {
+  allUsers.insert(
+    0,
+    UserModel(
+      name: name,
+      age: age,
+      image: imagePath ?? 'assets/user1.png',
+    ),
+  );
+
+  users.clear();
+  currentPage = 0;
+  hasMore = true;
+
+  notifyListeners();
+  loadUsers();
+}
+ 
   void changeCategory(String category) {
     selectedCategory = category;
-   // String searchQuery = '';
-    
+  
 
     users.clear();
     currentPage = 0;
