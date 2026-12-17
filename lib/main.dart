@@ -1,13 +1,19 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_core/firebase_core.dart';
+
 import 'package:totalx_project/LoginPage.dart';
-import 'package:totalx_project/screens/homePage.dart';
-
 import 'providers/user_provider.dart';
-import 'screens/homePage.dart';
+import 'firebase_options.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   runApp(
     ChangeNotifierProvider(
       create: (context) => UserProvider()..loadUsers(),
@@ -23,10 +29,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home:
-      Loginpage()
-      
-      // HomePage()
+      home: Loginpage(),
     );
   }
 }

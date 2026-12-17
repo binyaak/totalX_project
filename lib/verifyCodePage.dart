@@ -67,7 +67,7 @@ class _VerifyCodePageState extends State<VerifyCodePage> {
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w700,
-                   color: const Color(0xFF161C2C),
+                   color: Color(0xFF161C2C),
                   ),
                 ),
 
@@ -89,7 +89,7 @@ RichText(
       TextSpan(
         text: '+1 (•••) •••-0148.',
         style: TextStyle(
-         color: const Color(0xFF161C2C),
+         color: Color(0xFF161C2C),
           fontWeight: FontWeight.w600,
         ),
       ),
